@@ -1,20 +1,10 @@
+# MediaDown 2.0
 
-<p align="center">
-  <img src="app/src/main/res/drawable/ic_launcher_background.xml" width="84" alt="MediaDown Logo">
-</p>
+### Your Media Space. Download. Manage. Create.
 
-<h1 align="center">MediaDown 2.0</h1>
+A modern, privacy-first Android media downloader built with **Kotlin 2.0** and **Jetpack Compose**.
 
-<h3 align="center">Your Media Space. Download. Manage. Create.</h3>
-
-<p align="center">
-  A modern, privacy-first Android media downloader built with <b>Kotlin 2.0</b> and <b>Jetpack Compose</b>.
-</p>
-
-<p align="center">
-  Fast, minimal, and designed with a pure AMOLED interface—preview links, select quality, manage queues, organize your library, and process media from one place.
-</p>
-
+Fast, minimal, and designed with a pure AMOLED interface—preview links, select quality, manage queues, organize your library, and process media from one place.
 
 [Features](#-features) · [Screenshots](#-screenshots) · [Build](#-build-from-source) · [Privacy](#-privacy--security) · [Website](https://itsprofessorX.github.io/MediaDown/)
 
