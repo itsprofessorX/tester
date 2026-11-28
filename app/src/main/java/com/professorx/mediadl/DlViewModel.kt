@@ -420,7 +420,6 @@ class DlViewModel(private val app: Application) : AndroidViewModel(app) {
                     isError = false,
                     prefs = prefs
                 )
-                MediaDownWidgetProvider.requestUpdate(app)
                 viewModelScope.launch {
                     delay(3200)
                     if (celebrationTitle == (latest?.name ?: "Saved $savedItems file(s)")) {
@@ -756,7 +755,6 @@ class DlViewModel(private val app: Application) : AndroidViewModel(app) {
             withContext(Dispatchers.Main) {
                 history.removeAll { it.id == item.id }
                 store.saveHistory(history)
-                MediaDownWidgetProvider.requestUpdate(app)
             }
         }
     }

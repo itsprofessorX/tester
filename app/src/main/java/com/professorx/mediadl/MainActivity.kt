@@ -114,9 +114,6 @@ class MainActivity : ComponentActivity() {
             vm.activeTab = NavTab.DOWNLOADS
             return
         }
-        if (i.getBooleanExtra(MediaDownWidgetProvider.EXTRA_FROM_WIDGET_PASTE, false)) {
-            vm.activeTab = NavTab.HOME
-        }
     }
 }
 

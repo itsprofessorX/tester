@@ -38,18 +38,5 @@
                 <data android:mimeType="text/plain" />
             </intent-filter>
         </activity>
-
-        <receiver
-            android:name=".MediaDownWidgetProvider"
-            android:exported="true"
-            android:label="@string/widget_name">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                <action android:name="com.professorx.mediadl.ACTION_WIDGET_REFRESH" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/widget_mediadown_info" />
-        </receiver>
     </application>
 </manifest>
