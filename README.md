@@ -197,7 +197,7 @@ Inspect links before downloading:
 | ----- | ----- | 
 | **Language** | Kotlin 2.0 | 
 | **UI Framework** | Jetpack Compose + Material 3 | 
-| **Download Engine** | `youtubedl-android` (`yt-dlp` 0.17.2) | 
+| **Download Engine** | `yt-dlp`| 
 | **Media Processing** | `FFmpeg` 0.17.2, `MediaExtractor`, `MediaMuxer`, `MediaMetadataRetriever` | 
 | **Storage** | Android `MediaStore` | 
 | **Background Work** | Foreground Service (`dataSync`) | 
