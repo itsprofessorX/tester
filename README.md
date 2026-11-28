@@ -1,6 +1,6 @@
 &lt;div align=&quot;center&quot;&gt;
 
-&lt;img src=&quot;docs/assets/logo.png&quot; width=&quot;84&quot; alt=&quot;MediaDown App Icon&quot; /&gt;
+&lt;img src=&quot;app/src/main/res/drawable/ic_launcher_background.xml&quot; width=&quot;84&quot; alt=&quot;MediaDown App Icon&quot; /&gt;
 
 # MediaDown 2.0
 
@@ -41,7 +41,7 @@ MediaDown is an all-in-one Android media downloader designed to make saving and 
 ## 📸 Screenshots
 
 
-<h2 align="center">📸 Screenshots</h2>
+<h2 align="center"></h2>
 
 <div align="center">
   <table>
