@@ -8,7 +8,6 @@ Fast, minimal, and designed with a pure AMOLED interface—preview links, select
 
 [Features](#-features) · [Screenshots](#-screenshots) · [Build](#-build-from-source) · [Privacy](#-privacy--security) · [Website](https://itsprofessorX.github.io/MediaDown/)
 
-&lt;/div&gt;
 
 ## 📱 About MediaDown
 
@@ -313,10 +312,7 @@ If you find MediaDown useful, consider starring the repository!
 
 [GitHub Issues](https://www.google.com/search?q=https://github.com/itsprofessorX/MediaDown/issues)
 
-&lt;div align=&quot;center&quot;&gt;
 
 **Made with ❤️ by [ProfessorX](https://github.com/itsprofessorX)**
 
 **MediaDown 2.0** — *Your media space. Your control. Your experience.*
-
-[GitHub Repository](https://github.com/itsprofessorX/MediaDown)
