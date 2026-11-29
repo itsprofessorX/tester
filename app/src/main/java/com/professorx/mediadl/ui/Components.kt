@@ -2,6 +2,7 @@ package com.professorx.mediadl.ui
 
 import android.content.Context
 import android.content.Intent
+import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.LinearEasing
@@ -32,9 +33,12 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -87,6 +91,7 @@ import androidx.compose.material.icons.rounded.Share
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import kotlinx.coroutines.launch
 import com.professorx.mediadl.LinkPreview
 import com.professorx.mediadl.LocalMediaColors
@@ -739,19 +744,19 @@ fun OnboardingDialog(
         listOf(
             OnboardingPage(
                 icon = Icons.Rounded.Share,
-                badge = "1 of 3 · Quick Share",
+                badge = "STEP 01 · QUICK SHARE",
                 title = "Share-to-Download",
                 description = "Share any link from Instagram, YouTube, or your browser straight into MediaDown. Consecutive shares reuse one clean window without cluttering Recents."
             ),
             OnboardingPage(
                 icon = Icons.Rounded.AutoAwesome,
-                badge = "2 of 3 · Preview First",
+                badge = "STEP 02 · SMART ASSISTANT",
                 title = "Smart Link Preview",
                 description = "Inspect thumbnails, captions, video quality (144p–4K), audio formats, and pick individual carousel slides before starting a download."
             ),
             OnboardingPage(
                 icon = Icons.Rounded.Lock,
-                badge = "3 of 3 · Privacy First",
+                badge = "STEP 03 · PRIVACY FIRST",
                 title = "Optional Instagram Login",
                 description = "Public posts, Reels, and audio work without logging in. Connect Instagram in Privacy Center only when downloading private posts, Stories, or Highlights."
             )
@@ -759,46 +764,74 @@ fun OnboardingDialog(
     }
     val pagerState = rememberPagerState(pageCount = { pages.size })
 
-    Dialog(onDismissRequest = onComplete) {
+    Dialog(
+        onDismissRequest = onComplete,
+        properties = DialogProperties(usePlatformDefaultWidth = false)
+    ) {
+        PredictiveBackHandler(enabled = pagerState.currentPage > 0) { progressFlow ->
+            try {
+                progressFlow.collect { }
+                scope.launch { pagerState.animateScrollToPage((pagerState.currentPage - 1).coerceAtLeast(0)) }
+            } catch (_: Throwable) {}
+        }
+
         Surface(
-            modifier = Modifier
-                .fillMaxWidth()
-                .border(1.dp, colors.border, RoundedCornerShape(24.dp)),
-            shape = RoundedCornerShape(24.dp),
-            color = colors.surface
+            modifier = Modifier.fillMaxSize(),
+            color = colors.background
         ) {
             Column(
-                modifier = Modifier.padding(22.dp),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .statusBarsPadding()
+                    .navigationBarsPadding()
+                    .padding(horizontal = 24.dp, vertical = 20.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                HorizontalPager(
-                    state = pagerState,
-                    modifier = Modifier.fillMaxWidth()
-                ) { idx ->
-                    val page = pages[idx]
-                    Column(
-                        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(64.dp)
-                                .clip(CircleShape)
-                                .background(colors.surfaceElevated),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(page.icon, contentDescription = null, tint = colors.accent, modifier = Modifier.size(30.dp))
-                        }
-                        Spacer(Modifier.height(14.dp))
-                        Text(page.badge, color = colors.accent, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
-                        Spacer(Modifier.height(6.dp))
-                        Text(page.title, color = colors.textPrimary, fontSize = 20.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
-                        Spacer(Modifier.height(10.dp))
-                        Text(page.description, color = colors.textMuted, fontSize = 13.sp, textAlign = TextAlign.Center)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("MediaDown 2.0", color = colors.textMuted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                    TextButton(onClick = onComplete) {
+                        Text("Skip", color = colors.textMuted)
                     }
                 }
 
-                Spacer(Modifier.height(16.dp))
+                HorizontalPager(
+                    state = pagerState,
+                    modifier = Modifier.weight(1f).fillMaxWidth()
+                ) { idx ->
+                    val page = pages[idx]
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(28.dp))
+                            .background(colors.surface)
+                            .border(1.dp, colors.border, RoundedCornerShape(28.dp))
+                            .padding(28.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(84.dp)
+                                .clip(RoundedCornerShape(24.dp))
+                                .background(colors.surfaceElevated),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(page.icon, contentDescription = null, tint = colors.accent, modifier = Modifier.size(38.dp))
+                        }
+                        Spacer(Modifier.height(22.dp))
+                        Text(page.badge, color = colors.accent, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        Spacer(Modifier.height(10.dp))
+                        Text(page.title, color = colors.textPrimary, fontSize = 24.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                        Spacer(Modifier.height(12.dp))
+                        Text(page.description, color = colors.textMuted, fontSize = 14.sp, textAlign = TextAlign.Center)
+                    }
+                }
+
+                Spacer(Modifier.height(20.dp))
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically
@@ -807,37 +840,26 @@ fun OnboardingDialog(
                         val active = pagerState.currentPage == idx
                         Box(
                             modifier = Modifier
-                                .height(6.dp)
-                                .width(if (active) 22.dp else 6.dp)
+                                .height(7.dp)
+                                .width(if (active) 26.dp else 7.dp)
                                 .clip(CircleShape)
                                 .background(if (active) colors.accent else colors.border)
                         )
                     }
                 }
 
-                Spacer(Modifier.height(20.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+                Spacer(Modifier.height(24.dp))
+                val isLast = pagerState.currentPage == pages.lastIndex
+                Button(
+                    onClick = {
+                        if (isLast) onComplete()
+                        else scope.launch { pagerState.animateScrollToPage(pagerState.currentPage + 1) }
+                    },
+                    modifier = Modifier.fillMaxWidth().height(54.dp),
+                    shape = RoundedCornerShape(18.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = colors.accent, contentColor = colors.onAccent)
                 ) {
-                    TextButton(onClick = onComplete) {
-                        Text("Skip", color = colors.textMuted)
-                    }
-                    val isLast = pagerState.currentPage == pages.lastIndex
-                    Button(
-                        onClick = {
-                            if (isLast) {
-                                onComplete()
-                            } else {
-                                scope.launch { pagerState.animateScrollToPage(pagerState.currentPage + 1) }
-                            }
-                        },
-                        shape = RoundedCornerShape(14.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = colors.accent, contentColor = colors.onAccent)
-                    ) {
-                        Text(if (isLast) "Get Started" else "Next", fontWeight = FontWeight.SemiBold)
-                    }
+                    Text(if (isLast) "Get Started" else "Continue →", fontSize = 15.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }
