@@ -65,6 +65,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.professorx.mediadl.ui.CelebrationBanner
+import com.professorx.mediadl.ui.OnboardingDialog
 import com.professorx.mediadl.ui.DownloadsScreen
 import com.professorx.mediadl.ui.HomeScreen
 import com.professorx.mediadl.ui.LibraryScreen
@@ -199,6 +200,10 @@ fun MediaDownApp(vm: DlViewModel) {
                         onPickCookiesFile = { cookiePicker.launch(arrayOf("text/*", "application/octet-stream")) }
                     )
                 }
+            }
+
+            if (!vm.prefs.onboardingDone) {
+                OnboardingDialog(onComplete = { vm.completeOnboarding() })
             }
 
             CelebrationBanner(

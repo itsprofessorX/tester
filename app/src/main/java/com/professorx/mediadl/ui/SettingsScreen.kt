@@ -103,7 +103,7 @@ fun SettingsScreen(
     ) {
         item {
             Text("Settings", color = colors.textPrimary, fontSize = 24.sp, fontWeight = FontWeight.Bold)
-            Text("MediaDown 2.0 · ${vm.engine}", color = colors.textMuted, fontSize = 13.sp)
+            Text("MediaDown 2.0 · Built by ProfessorX · ${vm.engine}", color = colors.textMuted, fontSize = 13.sp)
         }
 
         item {
@@ -159,9 +159,29 @@ fun SettingsScreen(
             SettingsRowCard(
                 icon = Icons.Rounded.NewReleases,
                 title = "What's New & Engine",
-                subtitle = "v2.0 · Engine ${vm.engineVersion}",
+                subtitle = vm.appUpdate?.takeIf { it.isUpdateAvailable }?.let { "Update available: ${it.latestTag}!" } ?: "v2.0 · Engine ${vm.engineVersion}",
                 onClick = { sheet = SettingsSheet.WHATS_NEW }
             )
+        }
+        item {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(colors.surface)
+                    .border(1.dp, colors.border, RoundedCornerShape(16.dp))
+                    .clickable {
+                        runCatching {
+                            ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/itsprofessorX/MediaDown")))
+                        }
+                    }
+                    .padding(16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text("Built with ❤️ by ProfessorX", color = colors.textPrimary, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                Spacer(Modifier.height(2.dp))
+                Text("github.com/itsprofessorX/MediaDown", color = colors.accent, fontSize = 12.sp)
+            }
         }
     }
 
@@ -404,26 +424,69 @@ fun SettingsScreen(
         }
 
         SettingsSheet.WHATS_NEW -> {
+            LaunchedEffect(Unit) {
+                if (vm.appUpdate == null) vm.checkAppUpdate(silent = true)
+            }
             AlertDialog(
                 onDismissRequest = { sheet = SettingsSheet.NONE },
                 containerColor = colors.surface,
-                title = { Text("What's New in v2.0", color = colors.textPrimary, fontWeight = FontWeight.SemiBold) },
+                title = { Text("What's New & Updates", color = colors.textPrimary, fontWeight = FontWeight.SemiBold) },
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        val upd = vm.appUpdate
+                        if (upd != null && upd.isUpdateAvailable) {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .background(colors.surfaceElevated)
+                                    .border(1.dp, colors.good.copy(alpha = 0.6f), RoundedCornerShape(12.dp))
+                                    .padding(10.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Text("New App Update: ${upd.title}", color = colors.good, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                                if (upd.notes.isNotBlank()) {
+                                    Text(upd.notes, color = colors.textMuted, fontSize = 11.sp, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                                }
+                                Button(
+                                    onClick = {
+                                        runCatching {
+                                            ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(upd.apkDownloadUrl)))
+                                        }
+                                    },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    colors = ButtonDefaults.buttonColors(containerColor = colors.good, contentColor = Color.Black)
+                                ) { Text("Download Update (${upd.latestTag})", fontWeight = FontWeight.SemiBold) }
+                            }
+                        } else if (!vm.appUpdateMessage.isNullOrBlank()) {
+                            Text(vm.appUpdateMessage!!, color = colors.good, fontSize = 12.sp)
+                        }
+
+                        Text("Developer: ProfessorX (@itsprofessorX)", color = colors.textPrimary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                         Text("Engine: ${vm.engineVersion} (${vm.engine})", color = colors.accent, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                        Text("• Floating Pill Bottom Bar & Cardless AMOLED Ultra-Minimal UI", color = colors.textPrimary, fontSize = 12.sp)
-                        Text("• Compact One-Handed Home with Paste, Clear & Duplicate Link Detection", color = colors.textPrimary, fontSize = 12.sp)
-                        Text("• Smart Link Preview, Quality Selector (144p–4K), Carousel Slide Picker & Copy Caption", color = colors.textPrimary, fontSize = 12.sp)
-                        Text("• Multi-Download Queue with Pause, Resume, Cancel, Retry, Delete, Speed & ETA", color = colors.textPrimary, fontSize = 12.sp)
-                        Text("• Media Library with Grid/List, Search, Favorites, Toolbox & Reels-Style Swipe Player (1x/1.5x/2x)", color = colors.textPrimary, fontSize = 12.sp)
-                        Text("• Predictive Back Gesture support (Android 13–17), Privacy Center & Personalization", color = colors.textPrimary, fontSize = 12.sp)
-                        Text("• Single-Task Instagram Share fix (no duplicate recent tasks)", color = colors.textPrimary, fontSize = 12.sp)
+                        Text("• Floating Pill Bottom Bar & Cardless AMOLED UI", color = colors.textPrimary, fontSize = 12.sp)
+                        Text("• Compact One-Handed Home with Paste, Clear & Duplicate Detection", color = colors.textPrimary, fontSize = 12.sp)
+                        Text("• Smart Link Preview, Quality Selector (144p–4K) & Carousel Picker", color = colors.textPrimary, fontSize = 12.sp)
+                        Text("• Multi-Download Queue with Pause, Resume, Retry, Delete, Speed & ETA", color = colors.textPrimary, fontSize = 12.sp)
+                        Text("• Media Library, Toolbox & Single-Task Instagram Share", color = colors.textPrimary, fontSize = 12.sp)
                         Spacer(Modifier.height(4.dp))
                         Button(
-                            onClick = { vm.forceUpdate() },
+                            enabled = !vm.isCheckingAppUpdate,
+                            onClick = { vm.checkAppUpdate(silent = false) },
                             modifier = Modifier.fillMaxWidth(),
                             colors = ButtonDefaults.buttonColors(containerColor = colors.accent, contentColor = colors.onAccent)
-                        ) { Text("Check for engine update") }
+                        ) { Text(if (vm.isCheckingAppUpdate) "Checking GitHub…" else "Check for app update") }
+                        OutlinedButton(
+                            onClick = { vm.forceUpdate() },
+                            modifier = Modifier.fillMaxWidth()
+                        ) { Text("Update download engine", color = colors.textPrimary) }
+                        OutlinedButton(
+                            onClick = {
+                                sheet = SettingsSheet.NONE
+                                vm.replayOnboarding()
+                            },
+                            modifier = Modifier.fillMaxWidth()
+                        ) { Text("Replay welcome guide", color = colors.textPrimary) }
                         OutlinedButton(
                             onClick = {
                                 runCatching {

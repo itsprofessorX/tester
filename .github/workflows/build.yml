@@ -1,53 +1,33 @@
-<<<<<<< HEAD
-name: Build APK
-=======
+name: Build and Publish MediaDown
 
-name: Build APK and Create Release
-
->>>>>>> 9a71aeda16b775204ebac6ed2dd15886634bd2da
 on:
+  push:
+    tags:
+      - 'v*'
   workflow_dispatch:
-<<<<<<< HEAD
-=======
     inputs:
-      version:
-        description: "Release version (e.g. 1.0.0)"
+      tag:
+        description: 'Release tag (e.g. v2.0)'
         required: true
-        default: "1.0.0"
-        type: string
+        default: 'v2.0'
 
 permissions:
   contents: write
 
->>>>>>> 9a71aeda16b775204ebac6ed2dd15886634bd2da
 jobs:
   build:
+    name: Build Android APK
     runs-on: ubuntu-latest
-    env:
-      TG_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-      TG_CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
+
     steps:
-<<<<<<< HEAD
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 17
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: 8.9
-      - run: gradle assembleDebug --no-daemon --stacktrace
-=======
       - name: Checkout Repository
         uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
 
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
+          java-version: '17'
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -57,55 +37,16 @@ jobs:
       - name: Build APK
         run: gradle assembleDebug --no-daemon --stacktrace
 
->>>>>>> 9a71aeda16b775204ebac6ed2dd15886634bd2da
-      - name: Prepare APK
+      - name: Prepare MediaDown.apk
         run: |
           mkdir -p out
-          cp app/build/outputs/apk/debug/*.apk \
-            "out/MediaDown-${{ inputs.version }}.apk"
+          cp app/build/outputs/apk/debug/*.apk out/MediaDown.apk
           ls -lh out
-<<<<<<< HEAD
-      - uses: actions/upload-artifact@v4
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
         with:
-          name: MediaDown-apk
-          path: out/*.apk
-      - name: Send APK to Telegram
-        run: |
-          if [ -z "$TG_TOKEN" ] || [ -z "$TG_CHAT" ]; then
-            echo "::error::Secrets missing. Add TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID in Settings > Secrets and variables > Actions."
-            exit 1
-          fi
-          F=$(ls out/*.apk | head -1)
-          SIZE=$(stat -c%s "$F")
-          echo "APK size: $((SIZE/1048576)) MB"
-          MSG=$(git log -1 --pretty=%s)
-          if [ "$SIZE" -lt 49000000 ]; then
-            R=$(curl -sS -F chat_id="$TG_CHAT" -F document=@"$F" \
-              -F caption="MediaDown build #${{ github.run_number }} - $MSG" \
-              "https://api.telegram.org/bot${TG_TOKEN}/sendDocument")
-          else
-            R=$(curl -sS -d chat_id="$TG_CHAT" \
-              --data-urlencode text="Build #${{ github.run_number }} is over 50 MB. Download: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
-              "https://api.telegram.org/bot${TG_TOKEN}/sendMessage")
-          fi
-          echo "Telegram replied: $R"
-          echo "$R" | grep -q '"ok":true' || { echo "::error::Telegram rejected the upload (see reply above)."; exit 1; }
-=======
-
-      - name: Create Git Tag
-        run: |
-          TAG="v${{ inputs.version }}"
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git tag "$TAG"
-          git push origin "$TAG"
-
-      - name: Create GitHub Release
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          gh release create "v${{ inputs.version }}" \
-            out/*.apk \
-            --title "MediaDown v${{ inputs.version }}" \
-            --generate-notes
->>>>>>> 9a71aeda16b775204ebac6ed2dd15886634bd2da
+          tag_name: ${{ github.event.inputs.tag || github.ref_name }}
+          name: MediaDown ${{ github.event.inputs.tag || github.ref_name }}
+          generate_release_notes: true
+          files: out/MediaDown.apk
